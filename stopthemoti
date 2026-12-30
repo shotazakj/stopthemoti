@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@stopthemoti — Suggest a Song</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0c0e1a;
+      color: #f5f7ff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: #15192e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      background: linear-gradient(135deg, #ff4d6d, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    p { font-size: 13.5px; color: #9aa4cc; line-height: 1.4; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: #b7c0e0;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #0f1324;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 13px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #38bdf8; }
+    textarea { min-height: 84px; resize: vertical; }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff4d6d, #38bdf8);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #22c55e;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <form class="card" id="songForm">
+    <div class="header">
+      <div class="avatar">🍡</div>
+      <h1>@stopthemoti</h1>
+      <p>Suggest your song to create a video</p>
+    </div>
+
+    <label for="title">Music title *</label>
+    <input id="title" name="title" required placeholder="e.g., Artist — Song Name" />
+
+    <label for="link">Music link</label>
+    <input id="link" name="link" type="url" placeholder="https://..." />
+
+    <label for="comment">Comment</label>
+    <textarea id="comment" name="comment" placeholder="Timestamp, vibe, notes..."></textarea>
+
+    <button type="submit" id="submitBtn">Send</button>
+    <div class="status" id="status"></div>
+  </form>
+
+  <script>
+    // Paste your endpoint URL (e.g. Formspree) to receive submissions
+    const WEBHOOK_URL = 'https://formspree.io/f/moewbeob';
+
+    const form = document.getElementById('songForm');
+    const status = document.getElementById('status');
+    const btn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('title').value.trim(),
+        link: document.getElementById('link').value.trim(),
+        comment: document.getElementById('comment').value.trim()
+      };
+      if (!data.title) return;
+
+      if (!WEBHOOK_URL) {
+        status.style.color = '#fbbf24';
+        status.textContent = 'Demo mode: add WEBHOOK_URL to receive submissions.';
+        form.reset();
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = 'Sending...';
+      status.style.color = '#9aa4cc';
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error();
+        status.style.color = '#22c55e';
+        status.textContent = 'Sent! Thanks for the idea.';
+        form.reset();
+      } catch {
+        status.style.color = '#f87171';
+        status.textContent = 'Failed to send. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
